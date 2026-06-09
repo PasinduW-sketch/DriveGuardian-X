@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import api from '@/lib/api';
 import dynamic from 'next/dynamic';
-import { TrendingUp, Brain, Smartphone, Eye, Gauge } from 'lucide-react';
+import { TrendingUp, Brain, Smartphone, Eye, Gauge, Sparkles } from 'lucide-react';
 
 const BarChart = dynamic(() => import('recharts').then(m => m.BarChart), { ssr: false });
 const Bar = dynamic(() => import('recharts').then(m => m.Bar), { ssr: false });
@@ -20,7 +20,7 @@ const AreaChart = dynamic(() => import('recharts').then(m => m.AreaChart), { ssr
 const Area = dynamic(() => import('recharts').then(m => m.Area), { ssr: false });
 
 const COLORS = ['#6366f1', '#f59e0b', '#ef4444', '#10b981', '#8b5cf6', '#ec4899'];
-const CHART_STYLE = { background: 'transparent', border: 'none', borderRadius: '12px', color: '#fff' };
+const tooltipStyle = { background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', color: '#fff', boxShadow: '0 20px 60px rgba(0,0,0,0.5)' };
 
 export default function AnalyticsPage() {
   const [fatigueTrend, setFatigueTrend] = useState<any[]>([]);
@@ -38,31 +38,31 @@ export default function AnalyticsPage() {
   }, []);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold text-white tracking-tight">
+        <h1 className="text-4xl font-bold text-white tracking-tight">
           <span className="gradient-text">Analytics</span>
         </h1>
         <p className="text-gray-500 mt-1">Driver behavior and performance analytics</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <AnalyticCard icon={Smartphone} label="Phone Incidents" value={phoneUsage?.totalIncidents || 0} sub={`${phoneUsage?.dailyAvg || 0}/day`} gradient="from-warning-500 to-amber-600" delay={0} />
-        <AnalyticCard icon={Eye} label="Distractions" value={distraction?.totalIncidents || 0} sub={`${distraction?.dailyAvg || 0}/day`} gradient="from-danger-500 to-rose-600" delay={100} />
-        <AnalyticCard icon={Brain} label="Emotions Tracked" value={emotions.length} sub="types detected" gradient="from-primary-500 to-purple-600" delay={200} />
-        <AnalyticCard icon={Gauge} label="Avg Fatigue" value={fatigueTrend.length > 0 ? Math.round(fatigueTrend.reduce((s, d) => s + d.avgRisk, 0) / fatigueTrend.length) : 0} sub="7-day average" gradient={fatigueTrend.length > 0 && Math.round(fatigueTrend.reduce((s, d) => s + d.avgRisk, 0) / fatigueTrend.length) > 50 ? 'from-danger-500 to-rose-600' : 'from-success-500 to-emerald-600'} delay={300} />
+        <AnalyticCard icon={Smartphone} label="Phone Incidents" value={phoneUsage?.totalIncidents || 0} sub={`${phoneUsage?.dailyAvg || 0}/day`} gradient="from-amber-500 to-yellow-600" delay={0} />
+        <AnalyticCard icon={Eye} label="Distractions" value={distraction?.totalIncidents || 0} sub={`${distraction?.dailyAvg || 0}/day`} gradient="from-red-500 to-rose-600" delay={100} />
+        <AnalyticCard icon={Brain} label="Emotions Tracked" value={emotions.length} sub="types" gradient="from-primary-400 to-purple-600" delay={200} />
+        <AnalyticCard icon={Gauge} label="Avg Fatigue" value={fatigueTrend.length > 0 ? Math.round(fatigueTrend.reduce((s, d) => s + d.avgRisk, 0) / fatigueTrend.length) : 0} sub="7-day avg" gradient="from-emerald-500 to-green-600" delay={300} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <ChartCard title="Daily Fatigue Trend" icon={TrendingUp}>
           <ResponsiveContainer width="100%" height={300}>
             <AreaChart data={fatigueTrend}>
-              <defs><linearGradient id="fatigueGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#f59e0b" stopOpacity={0.3}/><stop offset="95%" stopColor="#f59e0b" stopOpacity={0}/></linearGradient></defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-              <XAxis dataKey="date" stroke="#64748b" tick={{ fontSize: 12 }} tickFormatter={(v) => v?.slice(5) || ''} />
-              <YAxis stroke="#64748b" tick={{ fontSize: 12 }} />
-              <Tooltip contentStyle={CHART_STYLE} />
-              <Area type="monotone" dataKey="avgRisk" stroke="#f59e0b" fill="url(#fatigueGrad)" strokeWidth={2} />
+              <defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#f59e0b" stopOpacity={0.2}/><stop offset="95%" stopColor="#f59e0b" stopOpacity={0}/></linearGradient></defs>
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
+              <XAxis dataKey="date" stroke="#475569" tick={{ fontSize: 12 }} tickFormatter={(v) => v?.slice(5) || ''} />
+              <YAxis stroke="#475569" tick={{ fontSize: 12 }} />
+              <Tooltip contentStyle={tooltipStyle} />
+              <Area type="monotone" dataKey="avgRisk" stroke="#f59e0b" fill="url(#fg)" strokeWidth={2} />
             </AreaChart>
           </ResponsiveContainer>
         </ChartCard>
@@ -70,10 +70,10 @@ export default function AnalyticsPage() {
         <ChartCard title="Weekly Risk Trend" icon={TrendingUp}>
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={riskTrend}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-              <XAxis dataKey="week" stroke="#64748b" tick={{ fontSize: 12 }} tickFormatter={(v) => v?.slice(5) || ''} />
-              <YAxis stroke="#64748b" tick={{ fontSize: 12 }} />
-              <Tooltip contentStyle={CHART_STYLE} />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
+              <XAxis dataKey="week" stroke="#475569" tick={{ fontSize: 12 }} tickFormatter={(v) => v?.slice(5) || ''} />
+              <YAxis stroke="#475569" tick={{ fontSize: 12 }} />
+              <Tooltip contentStyle={tooltipStyle} />
               <Line type="monotone" dataKey="avgRisk" stroke="#ef4444" strokeWidth={2} dot={{ fill: '#ef4444', r: 4 }} />
               <Line type="monotone" dataKey="sessions" stroke="#6366f1" strokeWidth={2} dot={{ fill: '#6366f1', r: 4 }} />
             </LineChart>
@@ -86,7 +86,7 @@ export default function AnalyticsPage() {
               <Pie data={emotions} dataKey="percentage" nameKey="emotion" cx="50%" cy="50%" outerRadius={100} label={({ emotion, percentage }) => `${emotion}: ${percentage}%`}>
                 {emotions.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
               </Pie>
-              <Tooltip contentStyle={CHART_STYLE} />
+              <Tooltip contentStyle={tooltipStyle} />
             </PieChart>
           </ResponsiveContainer>
         </ChartCard>
@@ -98,10 +98,10 @@ export default function AnalyticsPage() {
               { name: 'Distraction', value: distraction?.totalIncidents || 0 },
               { name: 'Fatigue', value: fatigueTrend.length > 0 ? Math.round(fatigueTrend.reduce((s, d) => s + d.avgRisk, 0) / fatigueTrend.length) : 0 },
             ]}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-              <XAxis dataKey="name" stroke="#64748b" />
-              <YAxis stroke="#64748b" />
-              <Tooltip contentStyle={CHART_STYLE} />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
+              <XAxis dataKey="name" stroke="#475569" />
+              <YAxis stroke="#475569" />
+              <Tooltip contentStyle={tooltipStyle} />
               <Bar dataKey="value" fill="#6366f1" radius={[8, 8, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
@@ -112,25 +112,25 @@ export default function AnalyticsPage() {
 }
 
 function AnalyticCard({ icon: Icon, label, value, sub, gradient, delay }: { icon: any; label: string; value: number | string; sub: string; gradient: string; delay: number }) {
-  const [visible, setVisible] = useState(false);
-  useEffect(() => { const t = setTimeout(() => setVisible(true), delay); return () => clearTimeout(t); }, [delay]);
+  const [v, setV] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setV(true), delay); return () => clearTimeout(t); }, [delay]);
   return (
-    <div className={`glass rounded-2xl p-5 border border-white/5 card-hover transition-all duration-500 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+    <div className={`card p-5 transition-all duration-700 ${v ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
       <div className="flex items-center justify-between mb-3">
-        <span className="text-gray-400 text-xs font-medium uppercase tracking-wider">{label}</span>
+        <span className="text-gray-500 text-xs font-medium uppercase tracking-wider">{label}</span>
         <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${gradient} flex items-center justify-center`}>
           <Icon className="w-5 h-5 text-white" />
         </div>
       </div>
       <p className="text-3xl font-bold text-white tracking-tight">{value}</p>
-      <p className="text-xs text-gray-500 mt-1">{sub}</p>
+      <p className="text-xs text-gray-600 mt-1">{sub}</p>
     </div>
   );
 }
 
 function ChartCard({ title, icon: Icon, children }: { title: string; icon: any; children: React.ReactNode }) {
   return (
-    <div className="glass rounded-2xl p-6 border border-white/5">
+    <div className="card p-6">
       <h3 className="text-lg font-semibold text-white mb-6 flex items-center gap-2">
         <Icon className="w-5 h-5 text-primary-400" /> {title}
       </h3>
