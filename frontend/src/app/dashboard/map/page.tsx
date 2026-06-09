@@ -2,12 +2,12 @@
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import api from '@/lib/api';
-import { MapPin, Navigation } from 'lucide-react';
+import { MapPin, Navigation, Users } from 'lucide-react';
 
-const MapContainer = dynamic(() => import('react-leaflet').then((m) => m.MapContainer), { ssr: false });
-const TileLayer = dynamic(() => import('react-leaflet').then((m) => m.TileLayer), { ssr: false });
-const Marker = dynamic(() => import('react-leaflet').then((m) => m.Marker), { ssr: false });
-const Popup = dynamic(() => import('react-leaflet').then((m) => m.Popup), { ssr: false });
+const MapContainer = dynamic(() => import('react-leaflet').then(m => m.MapContainer), { ssr: false });
+const TileLayer = dynamic(() => import('react-leaflet').then(m => m.TileLayer), { ssr: false });
+const Marker = dynamic(() => import('react-leaflet').then(m => m.Marker), { ssr: false });
+const Popup = dynamic(() => import('react-leaflet').then(m => m.Popup), { ssr: false });
 
 export default function MapPage() {
   const [locations, setLocations] = useState<any[]>([]);
@@ -27,38 +27,41 @@ export default function MapPage() {
   }, []);
 
   useEffect(() => {
-    api.get('/gps/all').then((r) => { setLocations(r.data); setLoading(false); }).catch(() => setLoading(false));
-    const interval = setInterval(() => {
-      api.get('/gps/all').then((r) => setLocations(r.data)).catch(console.error);
-    }, 10000);
+    api.get('/gps/all').then(r => { setLocations(r.data); setLoading(false); }).catch(() => setLoading(false));
+    const interval = setInterval(() => { api.get('/gps/all').then(r => setLocations(r.data)).catch(console.error); }, 10000);
     return () => clearInterval(interval);
   }, []);
 
-  if (!L) return <div className="flex items-center justify-center h-96"><div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-primary"></div></div>;
+  if (!L) return <div className="flex items-center justify-center h-96"><div className="flex items-center gap-3"><div className="w-8 h-8 border-2 border-primary-500/30 border-t-primary-500 rounded-full animate-spin"></div><span className="text-gray-500">Loading map...</span></div></div>;
 
   return (
-    <div className="space-y-6 animate-slide-up">
-      <div className="flex items-center justify-between">
+    <div className="space-y-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">GPS Tracking</h1>
-          <p className="text-gray-400 text-sm mt-1">Real-time driver location tracking</p>
+          <h1 className="text-3xl font-bold text-white tracking-tight">
+            <span className="gradient-text">GPS Tracking</span>
+          </h1>
+          <p className="text-gray-500 mt-1">Real-time driver location tracking</p>
         </div>
-        <div className="flex items-center gap-2 text-sm text-gray-400">
-          <Navigation className="w-4 h-4" />
-          <span>{locations.length} drivers tracked</span>
+        <div className="glass px-4 py-2 rounded-xl border border-white/5 flex items-center gap-2">
+          <Navigation className="w-4 h-4 text-primary-400" />
+          <span className="text-sm text-white font-medium">{locations.length} drivers tracked</span>
         </div>
       </div>
 
-      <div className="bg-surface-card rounded-2xl border border-surface-border overflow-hidden" style={{ height: '600px' }}>
+      <div className="glass rounded-2xl border border-white/5 overflow-hidden" style={{ height: '500px' }}>
         <MapContainer center={[6.9271, 79.8612]} zoom={8} style={{ height: '100%', width: '100%' }}>
-          <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; OpenStreetMap' />
+          <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' />
           {locations.map((loc, i) => (
             <Marker key={i} position={[loc.latitude, loc.longitude]}>
               <Popup>
-                <div className="text-gray-900">
-                  <p className="font-bold">{loc.driverName}</p>
-                  <p className="text-sm">Speed: {loc.speed || 'N/A'} km/h</p>
-                  <p className="text-sm">Updated: {new Date(loc.timestamp).toLocaleTimeString()}</p>
+                <div className="text-gray-900 min-w-[150px]">
+                  <p className="font-bold text-base">{loc.driverName}</p>
+                  <div className="mt-2 space-y-1 text-sm">
+                    <p><span className="text-gray-500">Speed:</span> {loc.speed || 'N/A'} km/h</p>
+                    <p><span className="text-gray-500">Updated:</span> {new Date(loc.timestamp).toLocaleTimeString()}</p>
+                    <p className="text-xs text-gray-400">{loc.latitude?.toFixed(4)}, {loc.longitude?.toFixed(4)}</p>
+                  </div>
                 </div>
               </Popup>
             </Marker>
@@ -68,26 +71,29 @@ export default function MapPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {locations.slice(0, 6).map((loc, i) => (
-          <div key={i} className="bg-surface-card rounded-xl border border-surface-border p-4">
+          <div key={i} className="glass rounded-xl border border-white/5 p-4 card-hover">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center">
-                <MapPin className="w-5 h-5 text-primary" />
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-500 to-purple-600 flex items-center justify-center shrink-0">
+                <Users className="w-6 h-6 text-white" />
               </div>
               <div>
-                <p className="text-sm font-medium text-white">{loc.driverName}</p>
-                <p className="text-xs text-gray-400">
-                  {loc.latitude?.toFixed(4)}, {loc.longitude?.toFixed(4)}
-                </p>
-                <p className="text-xs text-gray-500">Speed: {loc.speed || 0} km/h</p>
+                <p className="text-sm font-semibold text-white">{loc.driverName}</p>
+                <p className="text-xs text-gray-500 font-mono">{loc.latitude?.toFixed(4)}, {loc.longitude?.toFixed(4)}</p>
+                <div className="flex items-center gap-3 mt-1">
+                  <span className="text-xs text-gray-600">
+                    <span className="text-success-400">{loc.speed || 0}</span> km/h
+                  </span>
+                  <span className="text-xs text-gray-600">{new Date(loc.timestamp).toLocaleTimeString()}</span>
+                </div>
               </div>
             </div>
           </div>
         ))}
         {locations.length === 0 && !loading && (
-          <div className="col-span-3 text-center py-12 text-gray-500">
-            <MapPin className="w-12 h-12 mx-auto mb-3 opacity-50" />
-            <p className="text-lg">No location data available</p>
-            <p className="text-sm">Start a monitoring session to see GPS data</p>
+          <div className="col-span-3 text-center py-16">
+            <MapPin className="w-16 h-16 mx-auto mb-4 text-gray-600" />
+            <p className="text-xl text-gray-400 font-medium">No location data available</p>
+            <p className="text-sm text-gray-600 mt-1">Start a monitoring session to see GPS data</p>
           </div>
         )}
       </div>

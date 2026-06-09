@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { Save, Bell, Shield, User, Smartphone, Mail } from 'lucide-react';
+import { Save, Bell, Shield, User, Smartphone, Mail, CheckCircle } from 'lucide-react';
 
 export default function SettingsPage() {
   const [settings, setSettings] = useState({
@@ -14,79 +14,90 @@ export default function SettingsPage() {
     autoStartMonitoring: false,
   });
 
+  const [saved, setSaved] = useState(false);
+
   const handleSave = () => {
-    alert('Settings saved successfully!');
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2000);
   };
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6 animate-slide-up">
+    <div className="max-w-3xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-white">Settings</h1>
-        <p className="text-gray-400 text-sm mt-1">Configure your monitoring preferences</p>
+        <h1 className="text-3xl font-bold text-white tracking-tight">
+          <span className="gradient-text">Settings</span>
+        </h1>
+        <p className="text-gray-500 mt-1">Configure your monitoring preferences</p>
       </div>
 
-      <div className="bg-surface-card rounded-2xl border border-surface-border p-6">
+      <div className="glass rounded-2xl border border-white/5 p-6 md:p-8">
         <h3 className="text-lg font-semibold text-white mb-6 flex items-center gap-2">
-          <User className="w-5 h-5 text-primary" /> Profile Information
+          <User className="w-5 h-5 text-primary-400" /> Profile Information
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div>
-            <label className="block text-sm text-gray-400 mb-2">Full Name</label>
-            <input type="text" value={settings.name} onChange={(e) => setSettings({ ...settings, name: e.target.value })} className="w-full px-4 py-3 bg-surface-dark border border-surface-border rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary/50" />
-          </div>
-          <div>
-            <label className="block text-sm text-gray-400 mb-2">Email</label>
-            <input type="email" value={settings.email} onChange={(e) => setSettings({ ...settings, email: e.target.value })} className="w-full px-4 py-3 bg-surface-dark border border-surface-border rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary/50" />
-          </div>
-          <div>
-            <label className="block text-sm text-gray-400 mb-2">Phone Number</label>
-            <input type="tel" value={settings.phone} onChange={(e) => setSettings({ ...settings, phone: e.target.value })} className="w-full px-4 py-3 bg-surface-dark border border-surface-border rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary/50" />
-          </div>
-          <div>
-            <label className="block text-sm text-gray-400 mb-2">Emergency Contact</label>
-            <input type="tel" value={settings.emergencyContact} onChange={(e) => setSettings({ ...settings, emergencyContact: e.target.value })} className="w-full px-4 py-3 bg-surface-dark border border-surface-border rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary/50" />
-          </div>
+          {[
+            { label: 'Full Name', value: settings.name, key: 'name' },
+            { label: 'Email', value: settings.email, key: 'email', type: 'email' },
+            { label: 'Phone Number', value: settings.phone, key: 'phone', type: 'tel' },
+            { label: 'Emergency Contact', value: settings.emergencyContact, key: 'emergencyContact', type: 'tel' },
+          ].map((field) => (
+            <div key={field.key}>
+              <label className="block text-sm text-gray-400 mb-2">{field.label}</label>
+              <input
+                type={field.type || 'text'}
+                value={field.value}
+                onChange={(e) => setSettings({ ...settings, [field.key]: e.target.value })}
+                className="w-full px-4 py-3 bg-[#0a0f1e] border border-surface-border rounded-xl text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500/50 transition-all"
+              />
+            </div>
+          ))}
         </div>
       </div>
 
-      <div className="bg-surface-card rounded-2xl border border-surface-border p-6">
+      <div className="glass rounded-2xl border border-white/5 p-6 md:p-8">
         <h3 className="text-lg font-semibold text-white mb-6 flex items-center gap-2">
-          <Bell className="w-5 h-5 text-primary" /> Alert Preferences
+          <Bell className="w-5 h-5 text-primary-400" /> Alert Preferences
         </h3>
-        <div className="space-y-4">
-          <label className="flex items-center justify-between p-4 rounded-xl bg-surface-dark border border-surface-border cursor-pointer hover:bg-surface-border transition-colors">
-            <div className="flex items-center gap-3">
-              <Mail className="w-5 h-5 text-primary" />
-              <div><p className="text-sm font-medium text-white">Email Alerts</p><p className="text-xs text-gray-500">Receive alerts via email</p></div>
-            </div>
-            <input type="checkbox" checked={settings.emailAlerts} onChange={(e) => setSettings({ ...settings, emailAlerts: e.target.checked })} className="w-5 h-5 rounded border-surface-border text-primary focus:ring-primary" />
-          </label>
-          <label className="flex items-center justify-between p-4 rounded-xl bg-surface-dark border border-surface-border cursor-pointer hover:bg-surface-border transition-colors">
-            <div className="flex items-center gap-3">
-              <Smartphone className="w-5 h-5 text-primary" />
-              <div><p className="text-sm font-medium text-white">SMS Alerts</p><p className="text-xs text-gray-500">Receive SMS alerts for critical events</p></div>
-            </div>
-            <input type="checkbox" checked={settings.smsAlerts} onChange={(e) => setSettings({ ...settings, smsAlerts: e.target.checked })} className="w-5 h-5 rounded border-surface-border text-primary focus:ring-primary" />
-          </label>
-          <label className="flex items-center justify-between p-4 rounded-xl bg-surface-dark border border-surface-border cursor-pointer hover:bg-surface-border transition-colors">
-            <div className="flex items-center gap-3">
-              <Bell className="w-5 h-5 text-warning" />
-              <div><p className="text-sm font-medium text-white">Audio Alerts</p><p className="text-xs text-gray-500">Play audio warnings for dangerous events</p></div>
-            </div>
-            <input type="checkbox" checked={settings.audioAlerts} onChange={(e) => setSettings({ ...settings, audioAlerts: e.target.checked })} className="w-5 h-5 rounded border-surface-border text-primary focus:ring-primary" />
-          </label>
-          <label className="flex items-center justify-between p-4 rounded-xl bg-surface-dark border border-surface-border cursor-pointer hover:bg-surface-border transition-colors">
-            <div className="flex items-center gap-3">
-              <Shield className="w-5 h-5 text-success" />
-              <div><p className="text-sm font-medium text-white">Auto-Start Monitoring</p><p className="text-xs text-gray-500">Automatically start monitoring on login</p></div>
-            </div>
-            <input type="checkbox" checked={settings.autoStartMonitoring} onChange={(e) => setSettings({ ...settings, autoStartMonitoring: e.target.checked })} className="w-5 h-5 rounded border-surface-border text-primary focus:ring-primary" />
-          </label>
+        <div className="space-y-3">
+          {[
+            { icon: Mail, label: 'Email Alerts', desc: 'Receive alerts via email', key: 'emailAlerts', color: 'from-primary-500 to-blue-600' },
+            { icon: Smartphone, label: 'SMS Alerts', desc: 'Receive SMS for critical events', key: 'smsAlerts', color: 'from-purple-500 to-pink-600' },
+            { icon: Bell, label: 'Audio Alerts', desc: 'Play audio warnings for dangerous events', key: 'audioAlerts', color: 'from-warning-500 to-amber-600' },
+            { icon: Shield, label: 'Auto-Start Monitoring', desc: 'Automatically start monitoring on login', key: 'autoStartMonitoring', color: 'from-success-500 to-emerald-600' },
+          ].map((item) => (
+            <label key={item.key} className="flex items-center justify-between p-4 rounded-xl bg-white/5 border border-white/5 cursor-pointer hover:bg-white/10 transition-all group">
+              <div className="flex items-center gap-4">
+                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${item.color} flex items-center justify-center group-hover:scale-110 transition-transform`}>
+                  <item.icon className="w-5 h-5 text-white" />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-white">{item.label}</p>
+                  <p className="text-xs text-gray-500">{item.desc}</p>
+                </div>
+              </div>
+              <div className="relative">
+                <input
+                  type="checkbox"
+                  checked={(settings as any)[item.key]}
+                  onChange={(e) => setSettings({ ...settings, [item.key]: e.target.checked })}
+                  className="sr-only peer"
+                />
+                <div className="w-11 h-6 bg-white/10 rounded-full peer-checked:bg-primary-500 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:bg-white after:rounded-full after:transition-all peer-checked:after:translate-x-5"></div>
+              </div>
+            </label>
+          ))}
         </div>
       </div>
 
-      <button onClick={handleSave} className="flex items-center gap-2 px-6 py-3 bg-primary hover:bg-primary-600 text-white rounded-xl font-medium transition-colors">
-        <Save className="w-5 h-5" /> Save Settings
+      <button
+        onClick={handleSave}
+        className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-semibold rounded-xl transition-all duration-300 shadow-lg shadow-primary-500/25"
+      >
+        {saved ? (
+          <><CheckCircle className="w-5 h-5" /> Saved!</>
+        ) : (
+          <><Save className="w-5 h-5" /> Save Settings</>
+        )}
       </button>
     </div>
   );
