@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: driveguard-frontend
+    env: docker
+    repo: https://github.com/PasinduW-sketch/DriveGuardian-X
+    dockerfilePath: ./frontend/Dockerfile
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        value: https://driveguard-backend.onrender.com/api
+      - key: NEXT_PUBLIC_WS_URL
+        value: https://driveguard-backend.onrender.com
+
+  - type: web
+    name: driveguard-backend
+    env: docker
+    repo: https://github.com/PasinduW-sketch/DriveGuardian-X
+    dockerfilePath: ./backend/Dockerfile
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: driveguard-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRATION
+        value: 24h
+
+databases:
+  - name: driveguard-db
+    plan: free
